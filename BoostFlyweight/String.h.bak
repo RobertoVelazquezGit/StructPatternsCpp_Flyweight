@@ -1,0 +1,53 @@
+#pragma once
+#include <ostream>
+#include <unordered_map>
+#include <boost/functional/hash.hpp>
+
+namespace WithoutFlyweight {
+	class String
+	{
+		inline static int count{};
+		char* m_pBuffer{};
+		size_t m_Length{};
+		void Allocate(const char* pstr);
+	public:
+		String();
+		String(const char* pstr);
+		~String();
+		String(const String& other);
+		String(String&& other)noexcept;
+
+		String& operator=(const String& other);
+		String& operator=(String&& other)noexcept;
+
+		size_t GetLength()const;
+		const char* GetString()const;
+
+		void Assign(const char* pstr);
+		void Assign(const String& other);
+		static void ShowCount();
+		friend std::ostream& operator<<(std::ostream& os, const String& obj) {
+			return os << obj.m_pBuffer;
+		}
+
+		// =======> operator== necesario para boost::flyweight
+		bool operator==(const String& other) const {
+			if (m_pBuffer == nullptr && other.m_pBuffer == nullptr) return true;
+			if (m_pBuffer == nullptr || other.m_pBuffer == nullptr) return false;
+			return std::strcmp(m_pBuffer, other.m_pBuffer) == 0;
+		}
+
+		bool operator<(const String& other) const {
+			if (m_pBuffer == nullptr) return other.m_pBuffer != nullptr;
+			if (other.m_pBuffer == nullptr) return false;
+			return std::strcmp(m_pBuffer, other.m_pBuffer) < 0;
+		}
+
+	};
+
+}
+
+
+
+
+
